@@ -22,3 +22,12 @@ Open your browser and navigate to `http://localhost:9000/login` and you should b
     This project is reuploaded on my personal github page as the original repository is managed by our university and couldn't be set to public.  
     The purpose of this repository is to showcase my part of the project and therefore do not include the mobile app section developed by my group members Danu Tryas Pristowo, John Andrew Goodman, and Ramadhani Saputra.  
     Finally since this project was originally given to me through a copy, there were no commit history older than mine which i deleted as it leaked an API key.
+    
+    My group:
+        Danu Tryas Pristowo (danutryas)
+        John Andrew Goodman 
+        Muhammad Ilyas Alyasa 
+        Ramadhani Saputra (lengkomekdi)
+        Muhammad Nadine Zuhdan Azra (CraftTex)
+    
+    
