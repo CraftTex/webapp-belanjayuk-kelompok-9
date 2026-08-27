@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Management User</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-MrcW6ZMFYlzcLA8Nl+NtUVF0sA7MsXsP1UyJoMp4YLEuNSfAP+JcXn/tWtIaxVXM"
+        crossorigin="anonymous"></script>
+    <script src="https://kit.fontawesome.com/add3d2a7df.js" crossorigin="anonymous"></script>
+</head>
+
+<body>
+    <nav class="navbar navbar-expand-lg navbar-light bg-light">
+        <div class="container-fluid">
+            <a class="navbar-brand fs-1 fw-bold" style="margin-right: 10rem;" href="index.html">BelanjaYuk!</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false"
+                aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarSupportedContent">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                    <li class="nav-item">
+                        <a class="nav-link fs-5 fw-bolder" href="mitra.html">Mitra</a>
+                    </li>
+
+                    <li id="li-admin" class="nav-item dropdown">
+
+                    </li>
+                    <script>
+                        async function fetchNavbar() {
+                            const usernav = await JSON.parse(sessionStorage.getItem('user'));
+                            console.log("usernav", usernav);
+
+                            if (usernav.role == "admin") {
+                                $('#li-admin').html(`
+                                <a class="nav-link fs-5 fw-bolder dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown"
+                                    aria-expanded="false">
+                                    Admin
+                                </a>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" href="user.html">User</a></li>
+                                    <li><a class="dropdown-item" href="mitra.html">Product</a></li>
+                                    <li><a class="dropdown-item" href="order.html">Transaksi</a></li>
+                                    <li><a class="dropdown-item" href="category.html">Kategori</a></li>
+                                </ul>
+                                `)
+                            }
+                        }
+                        fetchNavbar()
+                    </script>
+                </ul>
+                <form class="d-flex" action="index.html" method="get">
+                    <input class="form-control me-2" type="search" placeholder="Search" name="nama" aria-label="Search">
+                    <button class="btn btn-outline-success" type="submit">Search</button>
+                    <div style="position: relative;">
+                        <a href="./cart.html" class="mx-2 btn"><i class="fa-solid fa-cart-shopping"></i>
+                        </a>
+                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+                            id="jumlahKeranjagn">
+                            0
+                        </span>
+                    </div>
+                    <a href="profile.html" class="mx-2 btn"><i class="fa-solid fa-map-location-dot"></i></a>
+                    <div class="dropdown">
+                        <button class="mx-2 btn" type="button" data-bs-toggle="dropdown" aria-expanded="false"><i
+                                class="fa-regular fa-user"></i></button>
+                        <ul class="dropdown-menu" style="transform: translateX(-125px);">
+                            <li><a class="dropdown-item" href="order.html">Order Saya</a></li>
+                            <li><a class="dropdown-item" href="aichat.html">Chatbot</a></li>
+                            <li><a class="dropdown-item" href="login.html">Logout</a></li>
+                        </ul>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </nav>
+    <div class="container mt-5">
+        <h1 class="text-center">Info User Aktif</h1>
+        <table class="table table-bordered">
+            <thead>
+                <tr>
+                    <th>No</th>
+                    <th>Nama</th>
+                    <th>Email</th>
+                </tr>
+            </thead>
+            <tbody id="usersTableBody">
+                <!-- Data User Akan Dimuat di Sini -->
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal fade" id="usersModal" tabindex="-1" aria-labelledby="usersModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <form id="usersForm" enctype="multipart/form-data">
+                    <div class="modal-body">
+                        <input type="hidden" id="id" name="id">
+                        <div class="mb-3">
+                            <label for="nama" class="form-label">Nama User</label>
+                            <input type="text" class="form-control" id="nama" name="nama" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="harga" class="form-label">email</label>
+                            <input type="text" class="form-control" id="email" name="email" required>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button>
+                        <button type="submit" class="btn btn-primary">Simpan</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let usersId = ""
+        $(document).ready(async function () {
+            try {
+                usersId = await JSON.parse(sessionStorage.getItem('users')).id;
+            } catch (error) {
+                // window.location.href = "login.html    "
+            }
+            $("#id_users").val(usersId)
+            const loadUsers = () => {
+                $.get('http://localhost:9000/api/users', function (data) {
+                    let tableBody = '';
+                    data.forEach((item, index) => {
+                        tableBody += `
+                            <tr>
+                                <td>${index + 1}</td>
+                                <td>${item.name}</td>
+                                <td>${item.email}</td>
+                            </tr>
+                        `;
+                    });
+                    $('#usersTableBody').html(tableBody);
+                });
+            };
+
+            loadUsers();
+
+            $('#addUserBtn').click(function () {
+                $('#usersForm')[0].reset();
+                $('#id').val('');
+                $('#usersModalLabel').text('Tambah User');
+            });
+
+            $(document).on('click', '.editUserBtn', function () {
+                const id = $(this).data('id');
+                $.get(`http://localhost:9000/api/users/${id}`, function (data) {
+                    $('#id').val(data.id);
+                    $('#nama').val(data.nama);
+                    $('#email').val(data.email);
+                    $('#usersModalLabel').text('Edit User');
+                    $('#usersModal').modal('show');
+                });
+            });
+
+            $(document).on('click', '.deleteUserBtn', function () {
+                const id = $(this).data('id');
+                if (confirm('Apakah Anda yakin ingin menghapus users ini?')) {
+                    $.ajax({
+                        url: `http://localhost:9000/api/users/${id}`,
+                        type: 'DELETE',
+                        success: function () {
+                            loadUsers();
+                        }
+                    });
+                }
+            });
+
+            $('#usersForm').submit(function (e) {
+                e.preventDefault();
+                const formData = new FormData(this);
+                const id = $('#id').val();
+                const url = id ? `http://localhost:9000/api/users/${id}` : 'http://localhost:9000/api/users/save';
+
+                $.ajax({
+                    url: url,
+                    type: id ? 'PUT' : 'POST',
+                    data: formData,
+                    processData: false,
+                    contentType: false,
+                    success: function () {
+                        $('#usersModal').modal('hide');
+                        loadUsers();
+                    }
+                });
+                $(".modal-backdrop").remove()
+            });
+        });
+    </script>
+</body>
+
+</html>

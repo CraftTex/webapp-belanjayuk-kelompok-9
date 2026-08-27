@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register | BelanjaYuk</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-MrcW6ZMFYlzcLA8Nl+NtUVF0sA7MsXsP1UyJoMp4YLEuNSfAP+JcXn/tWtIaxVXM"
+        crossorigin="anonymous"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.js"
+        integrity="sha256-eKhayi8LEQwp4NKxN+CfCh+3qOVUtJn3QNZ0TciWLP4=" crossorigin="anonymous"></script>
+    <script src="https://kit.fontawesome.com/add3d2a7df.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <style>
+        body {
+            background-color: #f4f6f9;
+            font-family: 'Arial', sans-serif;
+        }
+
+        .form-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .form-card {
+            background-color: #fff;
+            padding: 3rem;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            border-radius: 10px;
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .form-card h1 {
+            text-align: center;
+            color: #DC3545;
+            font-size: 1.9rem;
+            margin-bottom: 10px;
+            font-weight: 700; /* Tebal */
+        }
+
+        .form-card h3 {
+            text-align: center;
+            color: #000;
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-top: 0;
+            margin-bottom: 2rem;
+        }
+
+        .form-control {
+            border-radius: 25px;
+            border: 1px solid #ddd;
+            padding: 12px 20px;
+            font-size: 16px;
+            margin-bottom: 15px;
+        }
+
+        .form-control::placeholder {
+            color: #999;
+        }
+
+        .btn-register {
+            background-color: #DC3545; /* Warna merah sesuai gambar */
+            border-radius: 25px;
+            color: #fff;
+            padding: 12px 0;
+            font-size: 16px;
+            border: none;
+            width: 100%;
+        }
+
+        .btn-register:hover {
+            background-color: #c0392b;
+        }
+
+        .text-muted {
+            font-size: 14px;
+            text-align: center;
+        }
+
+        .text-muted a {
+            font-weight: bold;
+            color: #DC3545; /* Merah sesuai gambar */
+            text-decoration: none;
+        }
+
+        .text-muted a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="form-container">
+        <div class="form-card">
+            <h1>BelanjaYuk</h1>
+            <h3>Create Account</h3>
+            <form id="registerForm">
+                <input required class="form-control" type="text" name="name" id="name" placeholder="Full Name">
+                <input required class="form-control" type="email" name="email" id="email" placeholder="Email">
+                <input required class="form-control" type="password" name="password" id="password" placeholder="Password">
+                <input required class="form-control" type="password" name="password_confirmation" id="password_confirmation"
+                    placeholder="Confirm Password">
+                <button type="submit" class="btn-register">Register</button>
+            </form>
+            <p class="text-muted">Already have an account? <a href="login.html">Login</a></p>
+        </div>
+    </div>
+
+    <script>
+        $(document).ready(function () {
+            $('#registerForm').on('submit', function (event) {
+                event.preventDefault();
+
+                // Clear previous errors
+                $('.error').text('');
+
+                // Get form data
+                const email = $('#email').val().trim();
+                const password = $('#password').val().trim();
+                const name = $('#name').val().trim();
+
+                // Simple validation
+                let isValid = true;
+                if (email === '') {
+                    $('#emailError').text('Email is required.');
+                    isValid = false;
+                }
+                if (password === '') {
+                    $('#passwordError').text('Password is required.');
+                    isValid = false;
+                }
+                if (name === '') {
+                    $('#nameError').text('Name is required.');
+                    isValid = false;
+                }
+
+                if (password !== $('#password_confirmation').val()) {
+                    alert('Passwords do not match.');
+                    return;
+                }
+
+                if (!isValid) return;
+
+                // Send registration request to server
+                $.ajax({
+                    url: 'http://localhost:9000/api/users', // Backend API for registration
+                    method: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify({
+                        name: name,
+                        email: email,
+                        password: password
+                    }),
+                    success: function(response) {
+                        Swal.fire({
+                            title: "Registration Successful",
+                            text: "You can now login!",
+                            icon: "success"
+                        });
+                        window.location.href = 'login.html'; // Redirect to login page after successful registration
+                    },
+                    error: function(xhr) {
+                        alert('Registration failed: ' + xhr.responseText);
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+
+</html>

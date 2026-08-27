@@ -1,0 +1,13 @@
+server.port=9000
+spring.application.name=BelanjaYuk
+spring.jpa.hibernate.ddl-auto = update
+spring.datasource.url = jdbc:mysql://localhost:3306/ecommerce?createDatabaseIfNotExist=true
+spring.datasource.username = root
+spring.datasource.password =
+spring.datasource.diver-class-name =com.mysql.cj.jdbc.Driver
+spring.jpa.show-sql:true
+spring.web.cors.enabled=false
+logging.level.org.springframework.security=DEBUG
+spring.web.resources.static-locations=file:./web/
+api.key.gemini = insert_gemini_api_key_here
+api.key.midtrans = insert_midtrans_api_key_here

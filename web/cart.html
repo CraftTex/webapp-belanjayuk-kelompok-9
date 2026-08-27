@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Belanja Yuk</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
+    <link rel="stylesheet" href="./assets/css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-MrcW6ZMFYlzcLA8Nl+NtUVF0sA7MsXsP1UyJoMp4YLEuNSfAP+JcXn/tWtIaxVXM"
+        crossorigin="anonymous"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.js"
+        integrity="sha256-eKhayi8LEQwp4NKxN+CfCh+3qOVUtJn3QNZ0TciWLP4=" crossorigin="anonymous"></script>
+    <script src="https://kit.fontawesome.com/add3d2a7df.js" crossorigin="anonymous"></script>
+</head>
+
+<body>
+    <nav class="navbar navbar-expand-lg navbar-light bg-light">
+        <div class="container-fluid">
+            <a class="navbar-brand fs-1 fw-bold" style="margin-right: 10rem;" href="index.html">BelanjaYuk!</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false"
+                aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarSupportedContent">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                    <li class="nav-item">
+                        <a class="nav-link fs-5 fw-bolder" href="mitra.html">Mitra</a>
+                    </li>
+
+                    <li id="li-admin" class="nav-item dropdown">
+
+                    </li>
+                    <script>
+                        async function fetchNavbar() {
+                            const usernav = await JSON.parse(sessionStorage.getItem('user'));
+                            console.log("usernav",usernav);
+                            
+                            if (usernav.role == "admin") {
+                                $('#li-admin').html(`
+                                <a class="nav-link fs-5 fw-bolder dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown"
+                                    aria-expanded="false">
+                                    Admin
+                                </a>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" href="user.html">User</a></li>
+                                    <li><a class="dropdown-item" href="mitra.html">Product</a></li>
+                                    <li><a class="dropdown-item" href="order.html">Transaksi</a></li>
+                                    <li><a class="dropdown-item" href="category.html">Kategori</a></li>
+                                </ul>
+                                `)
+                            }
+                        }
+                        fetchNavbar()
+                    </script>
+                </ul>
+                <form class="d-flex" action="index.html" method="get">
+                    <input class="form-control me-2" type="search" placeholder="Search" name="nama" aria-label="Search">
+                    <button class="btn btn-outline-success" type="submit">Search</button>
+                    <div style="position: relative;">
+                        <a href="./cart.html" class="mx-2 btn"><i class="fa-solid fa-cart-shopping"></i>
+                        </a>
+                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+                            id="jumlahKeranjagn">
+                            0
+                        </span>
+                    </div>
+                    <a href="profile.html" class="mx-2 btn"><i class="fa-solid fa-map-location-dot"></i></a>
+                    <div class="dropdown">
+                        <button class="mx-2 btn" type="button" data-bs-toggle="dropdown" aria-expanded="false"><i
+                                class="fa-regular fa-user"></i></button>
+                        <ul class="dropdown-menu" style="transform: translateX(-125px);">
+                            <li><a class="dropdown-item" href="order.html">Order Saya</a></li>
+                            <li><a class="dropdown-item" href="aichat.html">Chatbot</a></li>
+                            <li><a class="dropdown-item" href="login.html">Logout</a></li>
+                        </ul>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </nav>
+    <div class="container-fluid p-5">
+        <h3>Keranjang Belanja</h3>
+        <div class="row">
+            <div class="col-md-8" id="rowBarang">
+
+
+
+            </div>
+            <div class="col-md-4">
+                <div class="d-flex flex-column">
+                    <table>
+                        <tr>
+                            <td>Subtotal</td>
+                            <td>Rp.4.200.000</td>
+                        </tr>
+                        <tr>
+                            <td>Biaya Layanan</td>
+                            <td>Rp.14.000</td>
+                        </tr>
+                        <tr>
+                            <td class="fw-bold">Total</td>
+                            <td>Rp.4.200.000</td>
+                        </tr>
+                    </table>
+                    <button onclick="saveOrder()" class="rounded-pill btn btn-primary mt-3">Periksa</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+<script>
+    let userId = JSON.parse(sessionStorage.getItem('user')).id  ; // Example user ID
+    const apiUrl = `http://localhost:9000/api/keranjang/user/${userId}`;
+    let cartItems = []; // Store cart items for calculations
+
+    function attachListeners() {
+        updateTotal();
+    }
+    function updateTotal() {
+        let subtotal = 0;
+
+        $(".form-check-input:checked").each(function () {
+            const itemId = $(this).closest(".row").find(".inputAmount").data("id");
+            const quantity = $(`.inputAmount[data-id='${itemId}']`).val();
+            const price = parseInt($(`.inputAmount[data-id='${itemId}']`).data("price"));
+            subtotal += price * quantity;
+        });
+
+        const serviceFee = 14000; // Example service fee
+        const total = subtotal + serviceFee;
+
+        // Update the HTML
+        $("table").html(`
+        <tr>
+            <td>Subtotal</td>
+            <td>Rp.${subtotal.toLocaleString()}</td>
+        </tr>
+        <tr>
+            <td>Biaya Layanan</td>
+            <td>Rp.${serviceFee.toLocaleString()}</td>
+        </tr>
+        <tr>
+            <td class="fw-bold">Total</td>
+            <td>Rp.${total.toLocaleString()}</td>
+        </tr>
+    `);
+    }
+
+    function updateCartItem(itemId, quantity) {
+        $.ajax({
+            url: `http://localhost:9000/api/keranjang/edit/${itemId}`,
+            method: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify({ jumlah: quantity }),
+            success: function () {
+                console.log(`Updated item ${itemId} to quantity ${quantity}`);
+            },
+            error: function (err) {
+                console.error("Error updating cart item:", err);
+                alert("Failed to update item quantity. Please try again later.");
+            }
+        });
+    }
+
+    function saveOrder() {
+        cartIdsList = []
+        console.log("cartItems",cartItems);
+        
+        cartItems.forEach(element => {
+            console.log("idof",`#check-item-${element.id}`);
+            console.log("valueof",$(`#check-item-${element.id}`).val());
+            if($(`#check-item-${element.id}`).val()){
+                cartIdsList.push(element.id)
+            }
+        });
+        $.ajax({
+            url: `http://localhost:9000/api/orders/create`,
+            method: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify({
+                idUser: userId,
+                cartIds: cartIdsList
+            }),
+            success: function (response) {
+                alert("success")
+                console.log(response);
+                fetchCartData();
+            
+            },
+            error: function (err) {
+                console.error("Error create ORDER:", err);
+                alert("Failed to Error create ORDER. Please try again later.");
+            }
+        });
+    }
+
+    function fetchCartData() {
+        $.ajax({
+            url: apiUrl,
+            method: 'GET',
+            success: function (response) {
+                cartItems = Array.isArray(response) ? response : [response];
+
+                // Clear existing cart content
+                $("#rowBarang").empty();
+
+                // Render cart items
+                cartItems.forEach(item => {
+                    $("#rowBarang").append(`
+                            <div class="row mb-3 shadow p-2 rounded" style="position:relative;">
+                                <div class="col-2">
+                                    <img class="card-image-cart img-fluid rounded" src="/uploads/${item.barang?.gambar}" alt="${item.barang?.nama}">
+                                </div>
+                                <div class="col-6 ps-5">
+                                    <div class="flex flex-column">
+                                        <h4 class="fs-6 fw-bold mb-0">${item.barang?.nama}</h4>
+                                        <span>${item.barang?.toko}</span>
+                                        <div class="flex mt-2">
+                                            <input onchange="attachListeners()" class="form-control inputAmount d-inline me-2" type="number" value="${item.jumlah}" min="1" data-id="${item.id}" data-price="${item.barang?.harga}">
+                                            <button class="btn btn-danger remove-item" data-id="${item.id}">Remove</button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-4">
+                                    <h5>Rp.${parseInt(item.barang?.harga).toLocaleString()}</h5>
+                                </div>
+                                    <div  style="position: absolute; right: 10px; top: 10px; width: auto; top: 50%; transform: translate(-50%,-50%);">
+                                        <input onchange="attachListeners()" class="form-check-input" type="checkbox" name="" id="check-item-${item.id}">
+                                    </div>
+                            </div>
+                    `);
+                });
+
+
+                // Update the total amount
+                updateTotal();
+            },
+            error: function (err) {
+                console.error("Error fetching cart data:", err);
+                $(".row").append(`<div class="col-12">Failed to load cart items. Please try again later.</div>`);
+            }
+        });
+    }
+    $(document).ready(function () {
+        
+
+        // Fetch cart data
+
+
+        $(".remove-item").click(function () {
+            const itemId = $(this).data("id");
+            removeCartItem(itemId);
+        });
+
+        $(".inputAmount").on("change", function () {
+            const itemId = $(this).data("id");
+            const newQuantity = parseInt($(this).val());
+            const itemPrice = parseInt($(this).data("price"));
+
+            // Update the cart item's quantity
+
+            // Update total after quantity change
+        });
+        // Attach event listeners for inputs and buttons
+
+        // Remove cart item
+        function removeCartItem(itemId) {
+            $.ajax({
+                url: `http://localhost:9000/api/keranjang/delete/${itemId}`,
+                method: 'POST',
+                success: function () {
+                    alert("Item removed from cart");
+                    fetchCartData(); // Reload cart items
+                },
+                error: function (err) {
+                    console.error("Error removing cart item:", err);
+                    alert("Failed to remove item. Please try again later.");
+                }
+            });
+        }
+
+        // Update cart item quantity
+
+
+        // Update the total amount
+
+        // Initial fetch
+        fetchCartData();
+    });
+
+</script>
+
+</html>
